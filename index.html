@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Azure Table – Premium Modern Restaurant</title>
+  <meta name="description" content="The Azure Table – Fresh Flavours. Beautiful Moments. Discover delicious flavours, freshly prepared dishes, and unforgettable dining experiences." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- CSS Files -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="light-theme">
+
+  <!-- ============================
+       TOAST NOTIFICATIONS
+  ============================ -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ============================
+       BACK TO TOP BUTTON
+  ============================ -->
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <!-- ============================
+       CART DRAWER OVERLAY
+  ============================ -->
+  <div id="cart-overlay" class="cart-overlay" role="dialog" aria-modal="true" aria-label="Shopping cart"></div>
+
+  <!-- ============================
+       CART DRAWER
+  ============================ -->
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title"><i class="fas fa-shopping-bag"></i> Your Cart</h2>
+      <button type="button" id="cart-close" class="cart-drawer__close" aria-label="Close cart">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="cart-drawer__items">
+      <!-- Cart items rendered by JS -->
+      <div id="cart-empty-state" class="cart-empty">
+        <i class="fas fa-shopping-cart"></i>
+        <p>Your cart is empty</p>
+        <span>Add some delicious dishes to get started!</span>
+      </div>
+    </div>
+
+    <div id="cart-footer" class="cart-drawer__footer" style="display:none;">
+      <div class="cart-summary">
+        <div class="cart-summary__row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <div class="cart-summary__row">
+          <span>Taxes (5%)</span>
+          <span id="cart-tax">₹0</span>
+        </div>
+        <div class="cart-summary__row">
+          <span>Delivery</span>
+          <span id="cart-delivery">₹40</span>
+        </div>
+        <div class="cart-summary__row cart-summary__row--total">
+          <span>Total</span>
+          <span id="cart-total">₹0</span>
+        </div>
+      </div>
+      <button type="button" id="cart-clear-btn" class="btn btn--outline btn--sm">
+        <i class="fas fa-trash"></i> Clear Cart
+      </button>
+      <button type="button" id="cart-checkout-btn" class="btn btn--primary btn--full">
+        <i class="fas fa-credit-card"></i> Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================
+       CHECKOUT MODAL
+  ============================ -->
+  <div id="checkout-modal" class="modal" role="dialog" aria-modal="true" aria-label="Checkout">
+    <div class="modal__overlay" id="checkout-overlay"></div>
+    <div class="modal__box modal__box--lg">
+      <button type="button" class="modal__close" id="checkout-modal-close" aria-label="Close checkout"><i class="fas fa-times"></i></button>
+      <div id="checkout-step-1" class="checkout-step">
+        <h2 class="modal__title"><i class="fas fa-shopping-bag"></i> Order Summary</h2>
+        <div id="checkout-order-summary" class="checkout-summary"></div>
+        <div class="checkout-totals">
+          <div class="checkout-totals__row"><span>Subtotal</span><span id="co-subtotal">₹0</span></div>
+          <div class="checkout-totals__row"><span>Tax (5%)</span><span id="co-tax">₹0</span></div>
+          <div class="checkout-totals__row"><span>Delivery</span><span id="co-delivery">₹40</span></div>
+          <div class="checkout-totals__row checkout-totals__row--total"><span>Total</span><span id="co-total">₹0</span></div>
+        </div>
+        <div class="form-group">
+          <label for="co-name">Full Name *</label>
+          <input type="text" id="co-name" placeholder="Your full name" />
+          <span class="form-error" id="co-name-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="co-phone">Phone Number *</label>
+          <input type="tel" id="co-phone" placeholder="10-digit mobile number" />
+          <span class="form-error" id="co-phone-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="co-address">Delivery Address *</label>
+          <textarea id="co-address" placeholder="Enter your full delivery address" rows="3"></textarea>
+          <span class="form-error" id="co-address-error"></span>
+        </div>
+        <p class="demo-notice"><i class="fas fa-info-circle"></i> This is a frontend demo. No real order will be placed.</p>
+        <button type="button" id="place-order-btn" class="btn btn--primary btn--full">
+          <i class="fas fa-check-circle"></i> Place Demo Order
+        </button>
+      </div>
+      <div id="checkout-step-2" class="checkout-step" style="display:none;">
+        <div class="order-confirmed">
+          <div class="order-confirmed__icon"><i class="fas fa-check-circle"></i></div>
+          <h2>Order Confirmed! 🎉</h2>
+          <p>Thank you for your demo order! Your order has been saved locally.</p>
+          <div id="order-id-display" class="order-id"></div>
+          <p class="demo-notice"><i class="fas fa-info-circle"></i> This is a demo confirmation. No actual order was placed with any restaurant.</p>
+          <button type="button" id="order-done-btn" class="btn btn--primary">Continue Browsing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       FOOD DETAILS MODAL
+  ============================ -->
+  <div id="food-modal" class="modal" role="dialog" aria-modal="true" aria-label="Food details">
+    <div class="modal__overlay" id="food-modal-overlay"></div>
+    <div class="modal__box modal__box--food">
+      <button type="button" class="modal__close" id="food-modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
+      <div class="food-modal__content">
+        <div class="food-modal__image-wrap">
+          <img id="food-modal-img" src="" alt="" loading="lazy" />
+        </div>
+        <div class="food-modal__info">
+          <div class="food-modal__badges" id="food-modal-badges"></div>
+          <h2 id="food-modal-name" class="food-modal__name"></h2>
+          <div class="food-modal__rating" id="food-modal-rating"></div>
+          <p id="food-modal-desc" class="food-modal__desc"></p>
+          <div class="food-modal__price" id="food-modal-price"></div>
+          <div class="food-modal__actions">
+            <div class="qty-control">
+              <button type="button" class="qty-btn" id="food-modal-qty-dec">−</button>
+              <span id="food-modal-qty">1</span>
+              <button type="button" class="qty-btn" id="food-modal-qty-inc">+</button>
+            </div>
+            <button type="button" id="food-modal-add-cart" class="btn btn--primary">
+              <i class="fas fa-shopping-cart"></i> Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       GALLERY LIGHTBOX
+  ============================ -->
+  <div id="gallery-lightbox" class="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Gallery image viewer">
+    <button type="button" class="lightbox__close" id="lightbox-close" aria-label="Close lightbox"><i class="fas fa-times"></i></button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+    <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+    <div class="lightbox__content">
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox__caption"></p>
+    </div>
+    <div id="lightbox-overlay" class="lightbox__overlay"></div>
+  </div>
+
+  <!-- ============================
+       BOOKING CONFIRMATION MODAL
+  ============================ -->
+  <div id="booking-modal" class="modal" role="dialog" aria-modal="true" aria-label="Booking confirmation">
+    <div class="modal__overlay" id="booking-overlay"></div>
+    <div class="modal__box">
+      <button type="button" class="modal__close" id="booking-modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
+      <div class="booking-confirmed">
+        <div class="order-confirmed__icon"><i class="fas fa-calendar-check"></i></div>
+        <h2>Reservation Request Received! 🍽️</h2>
+        <div id="booking-details" class="booking-details"></div>
+        <p class="demo-notice"><i class="fas fa-info-circle"></i> This is a demo reservation stored locally. No actual booking has been confirmed at any restaurant.</p>
+        <button type="button" id="booking-done-btn" class="btn btn--primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       NAVIGATION BAR
+  ============================ -->
+  <header id="navbar" class="navbar">
+    <div class="container navbar__inner">
+      <!-- Logo -->
+      <a href="#home" class="navbar__logo" aria-label="The Azure Table – Home">
+        <div class="navbar__logo-icon">
+          <i class="fas fa-utensils"></i>
+        </div>
+        <div class="navbar__logo-text">
+          <span class="navbar__logo-name">THE AZURE TABLE</span>
+          <span class="navbar__logo-tagline">Fresh Flavours. Beautiful Moments.</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="navbar__nav" aria-label="Main navigation">
+        <ul class="navbar__list">
+          <li><a href="#home" class="navbar__link active" data-section="home">Home</a></li>
+          <li><a href="#popular" class="navbar__link" data-section="popular">Popular Dishes</a></li>
+          <li><a href="#menu" class="navbar__link" data-section="menu">Our Menu</a></li>
+          <li><a href="#about" class="navbar__link" data-section="about">About Us</a></li>
+          <li><a href="#gallery" class="navbar__link" data-section="gallery">Gallery</a></li>
+          <li><a href="#contact" class="navbar__link" data-section="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Navbar Actions -->
+      <div class="navbar__actions">
+        <!-- Theme Toggle -->
+        <button type="button" id="theme-toggle" class="navbar__icon-btn" aria-label="Toggle theme">
+          <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+
+        <!-- Cart -->
+        <button type="button" id="cart-toggle" class="navbar__icon-btn navbar__cart" aria-label="Open shopping cart">
+          <i class="fas fa-shopping-bag"></i>
+          <span id="cart-count" class="cart-badge">0</span>
+        </button>
+
+        <!-- Reserve CTA -->
+        <a href="#reservation" class="btn btn--primary navbar__reserve">
+          Reserve a Table
+        </a>
+
+        <!-- Hamburger -->
+        <button type="button" id="hamburger" class="navbar__hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a href="#home" class="mobile-nav__link" data-section="home">Home</a></li>
+        <li><a href="#popular" class="mobile-nav__link" data-section="popular">Popular Dishes</a></li>
+        <li><a href="#menu" class="mobile-nav__link" data-section="menu">Our Menu</a></li>
+        <li><a href="#about" class="mobile-nav__link" data-section="about">About Us</a></li>
+        <li><a href="#gallery" class="mobile-nav__link" data-section="gallery">Gallery</a></li>
+        <li><a href="#contact" class="mobile-nav__link" data-section="contact">Contact</a></li>
+        <li>
+          <a href="#reservation" class="btn btn--primary mobile-nav__reserve">Reserve a Table</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============================
+         SECTION 02 – HERO
+    ============================ -->
+    <section id="home" class="hero">
+      <div class="container hero__inner">
+        <!-- Hero Text -->
+        <div class="hero__content animate-on-scroll">
+          <span class="hero__eyebrow"><i class="fas fa-star"></i> Premium Dining Experience</span>
+          <h1 class="hero__heading">
+            Good Food.<br/>
+            <em>Great Moments.</em><br/>
+            Made for You.
+          </h1>
+          <p class="hero__sub">
+            Discover delicious flavours, freshly prepared dishes, and unforgettable dining experiences.
+          </p>
+          <div class="hero__btns">
+            <a href="#menu" class="btn btn--primary btn--lg">
+              <i class="fas fa-utensils"></i> Explore Our Menu
+            </a>
+            <a href="#reservation" class="btn btn--outline btn--lg">
+              <i class="fas fa-calendar-alt"></i> Reserve a Table
+            </a>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="hero__stats">
+            <div class="hero__stat">
+              <span class="hero__stat-num">4.9</span>
+              <div class="hero__stat-stars">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+              <span class="hero__stat-label">Customer Rating</span>
+            </div>
+            <div class="hero__stat-divider"></div>
+            <div class="hero__stat">
+              <span class="hero__stat-num">2.5k+</span>
+              <span class="hero__stat-label">Happy Customers</span>
+            </div>
+            <div class="hero__stat-divider"></div>
+            <div class="hero__stat">
+              <span class="hero__stat-num">150+</span>
+              <span class="hero__stat-label">Menu Items</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Image -->
+        <div class="hero__visual animate-on-scroll delay-2">
+          <div class="hero__image-wrap">
+            <img
+              src="assets/images/hero/hero-food.jpg"
+              alt="Chef's special pizza with fresh ingredients"
+              class="hero__main-img"
+              loading="eager"
+            />
+            <!-- Floating Cards -->
+            <div class="hero__card hero__card--chef">
+              <div class="hero__card-icon"><i class="fas fa-kitchen-set"></i></div>
+              <div>
+                <strong>Chef's Special</strong>
+                <span>Wood-Fired Margherita</span>
+              </div>
+            </div>
+            <div class="hero__card hero__card--fresh">
+              <div class="hero__card-icon"><i class="fas fa-leaf"></i></div>
+              <div>
+                <strong>100% Fresh</strong>
+                <span>Farm-to-Table Ingredients</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Wave -->
+      <div class="hero__wave">
+        <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="var(--color-cream)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 03 – POPULAR DISHES
+    ============================ -->
+    <section id="popular" class="section popular">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Most Loved</span>
+          <h2 class="section-title">Popular Dishes</h2>
+          <p class="section-sub">Our guests keep coming back for these fan favourites.</p>
+        </div>
+        <div class="popular__grid" id="popular-grid">
+          <!-- Cards generated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 04 – FOOD MENU
+    ============================ -->
+    <section id="menu" class="section menu-section">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Explore</span>
+          <h2 class="section-title">Our Menu</h2>
+          <p class="section-sub">From light starters to indulgent desserts — there's something for everyone.</p>
+        </div>
+
+        <!-- Menu Controls -->
+        <div class="menu-controls animate-on-scroll">
+          <!-- Search -->
+          <div class="menu-search">
+            <i class="fas fa-search menu-search__icon"></i>
+            <input type="text" id="menu-search" placeholder="Search dishes…" aria-label="Search dishes" />
+            <button type="button" id="menu-search-clear" class="menu-search__clear" aria-label="Clear search" style="display:none;">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <!-- Sort -->
+          <div class="menu-sort">
+            <label for="menu-sort-select" class="sr-only">Sort dishes</label>
+            <select id="menu-sort-select" aria-label="Sort dishes">
+              <option value="default">Sort by: Default</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Highest Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="menu-filters animate-on-scroll" role="group" aria-label="Menu category filters">
+          <button type="button" class="filter-btn active" data-category="all">All Items</button>
+          <button type="button" class="filter-btn" data-category="pizza">Pizza</button>
+          <button type="button" class="filter-btn" data-category="burger">Burgers</button>
+          <button type="button" class="filter-btn" data-category="pasta">Pasta</button>
+          <button type="button" class="filter-btn" data-category="starter">Starters</button>
+          <button type="button" class="filter-btn" data-category="dessert">Desserts</button>
+          <button type="button" class="filter-btn" data-category="beverage">Beverages</button>
+          <button type="button" class="filter-btn" data-category="salad">Salads</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="menu-grid" id="menu-grid">
+          <!-- Cards generated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="menu-empty" class="menu-empty" style="display:none;">
+          <i class="fas fa-search"></i>
+          <h3>No dishes found</h3>
+          <p>Try adjusting your search or category filter.</p>
+          <button type="button" class="btn btn--outline" id="menu-reset-btn">Reset Filters</button>
+        </div>
+
+        <!-- Load More -->
+        <div class="menu-load-more" id="menu-load-more-wrap">
+          <button type="button" id="menu-load-more" class="btn btn--outline btn--lg">
+            <i class="fas fa-plus"></i> Load More Dishes
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 05 – SPECIAL OFFERS
+    ============================ -->
+    <section id="offers" class="section offers">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Limited Time</span>
+          <h2 class="section-title">Special Offers</h2>
+          <p class="section-sub">Exclusive deals crafted just for you.</p>
+        </div>
+
+        <div class="offers__grid">
+          <!-- Offer 1 -->
+          <div class="offer-card animate-on-scroll">
+            <div class="offer-card__image-wrap">
+              <img
+                src="assets/images/food/offer-1.jpg"
+                alt="20% off on your first order"
+                loading="lazy"
+              />
+              <div class="offer-card__badge">20% OFF</div>
+            </div>
+            <div class="offer-card__content">
+              <span class="offer-card__tag"><i class="fas fa-tag"></i> First Order Deal</span>
+              <h3>20% Off – Your First Order</h3>
+              <p>Try The Azure Table for the first time and enjoy 20% off on your entire order. Valid for new customers only. Minimum order ₹200.</p>
+              <div class="offer-card__code">
+                <span>Use code:</span>
+                <strong>AZURE20</strong>
+                <button type="button" class="copy-code-btn" data-code="AZURE20" aria-label="Copy code AZURE20">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+              <button type="button" class="btn btn--primary offer-apply-btn" data-offer="first-order">
+                <i class="fas fa-check"></i> Claim Offer
+              </button>
+            </div>
+          </div>
+
+          <!-- Offer 2 -->
+          <div class="offer-card animate-on-scroll delay-1">
+            <div class="offer-card__image-wrap">
+              <img
+                src="assets/images/food/offer-2.jpg"
+                alt="Buy 1 get 1 on selected pizzas"
+                loading="lazy"
+              />
+              <div class="offer-card__badge offer-card__badge--gold">BOGO</div>
+            </div>
+            <div class="offer-card__content">
+              <span class="offer-card__tag"><i class="fas fa-pizza-slice"></i> Pizza Special</span>
+              <h3>Buy 1 Get 1 – Selected Pizzas</h3>
+              <p>Order any of our premium pizzas and get one of equal or lesser value absolutely free. Valid Wednesday & Thursday, dine-in only.</p>
+              <div class="offer-card__code">
+                <span>Use code:</span>
+                <strong>BOGOPIZZA</strong>
+                <button type="button" class="copy-code-btn" data-code="BOGOPIZZA" aria-label="Copy code BOGOPIZZA">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+              <button type="button" class="btn btn--primary offer-apply-btn" data-offer="bogo-pizza">
+                <i class="fas fa-check"></i> Claim Offer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 06 – ABOUT
+    ============================ -->
+    <section id="about" class="section about">
+      <div class="container">
+        <div class="about__inner">
+          <!-- Image Side -->
+          <div class="about__images animate-on-scroll">
+            <div class="about__img-main">
+              <img
+                src="assets/images/restaurant/about-main.jpg"
+                alt="Elegant restaurant interior of The Azure Table"
+                loading="lazy"
+              />
+            </div>
+            <div class="about__img-secondary">
+              <img
+                src="assets/images/restaurant/about-chef.jpg"
+                alt="Chef preparing fresh ingredients"
+                loading="lazy"
+              />
+            </div>
+            <div class="about__years-badge">
+              <span class="about__years-num">12+</span>
+              <span>Years of Excellence</span>
+            </div>
+          </div>
+
+          <!-- Text Side -->
+          <div class="about__content animate-on-scroll delay-2">
+            <span class="section-eyebrow">Our Story</span>
+            <h2 class="section-title">More Than Food.<br/><em>It's an Experience.</em></h2>
+            <p class="about__lead">
+              At The Azure Table, we believe great food brings people together. Our passion for fresh ingredients, thoughtful preparation, and warm hospitality makes every visit memorable.
+            </p>
+            <p class="about__body">
+              Founded in 2012, our restaurant has grown from a small neighbourhood bistro to a beloved culinary destination. Every dish is crafted with love, every ingredient carefully sourced, and every guest treated like family.
+            </p>
+            <div class="about__features">
+              <div class="about__feature">
+                <div class="about__feature-icon"><i class="fas fa-seedling"></i></div>
+                <div>
+                  <strong>Fresh Ingredients</strong>
+                  <p>Sourced daily from local farms and trusted suppliers.</p>
+                </div>
+              </div>
+              <div class="about__feature">
+                <div class="about__feature-icon"><i class="fas fa-kitchen-set"></i></div>
+                <div>
+                  <strong>Expert Chefs</strong>
+                  <p>Award-winning culinary team with over 20 years of expertise.</p>
+                </div>
+              </div>
+              <div class="about__feature">
+                <div class="about__feature-icon"><i class="fas fa-heart"></i></div>
+                <div>
+                  <strong>Warm Hospitality</strong>
+                  <p>Every guest is welcomed with genuine warmth and care.</p>
+                </div>
+              </div>
+            </div>
+            <a href="#reservation" class="btn btn--primary btn--lg">
+              <i class="fas fa-calendar-alt"></i> Book Your Table
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 07 – GALLERY
+    ============================ -->
+    <section id="gallery" class="section gallery">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Visual Journey</span>
+          <h2 class="section-title">Photo Gallery</h2>
+          <p class="section-sub">A glimpse into our world of food, flavour, and atmosphere.</p>
+        </div>
+        <div class="gallery__grid" id="gallery-grid">
+          <!-- Gallery items rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 08 – TESTIMONIALS
+    ============================ -->
+    <section id="testimonials" class="section testimonials">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Guest Reviews</span>
+          <h2 class="section-title">What Our Guests Say</h2>
+          <p class="section-sub">Real experiences from our beloved patrons.</p>
+        </div>
+        <div class="testimonials__slider animate-on-scroll">
+          <div class="testimonials__track" id="testimonials-track">
+            <!-- Testimonials generated by JS -->
+          </div>
+          <div class="testimonials__controls">
+            <button class="testimonials__nav" id="test-prev" aria-label="Previous testimonial">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="testimonials__dots" id="testimonials-dots"></div>
+            <button class="testimonials__nav" id="test-next" aria-label="Next testimonial">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 09 – RESERVATION
+    ============================ -->
+    <section id="reservation" class="section reservation">
+      <div class="container">
+        <div class="reservation__inner">
+          <!-- Info Side -->
+          <div class="reservation__info animate-on-scroll">
+            <span class="section-eyebrow">Book a Table</span>
+            <h2 class="section-title">Reserve Your <em>Perfect Evening</em></h2>
+            <p>Plan your visit and we'll make sure everything is just right. For large groups or special occasions, feel free to reach out directly.</p>
+
+            <div class="reservation__highlights">
+              <div class="reservation__highlight">
+                <i class="fas fa-clock"></i>
+                <div>
+                  <strong>Opening Hours</strong>
+                  <span>Mon–Fri: 11am – 11pm</span>
+                  <span>Sat–Sun: 10am – 12am</span>
+                </div>
+              </div>
+              <div class="reservation__highlight">
+                <i class="fas fa-phone"></i>
+                <div>
+                  <strong>Call to Reserve</strong>
+                  <span>+91 98765 43210</span>
+                </div>
+              </div>
+              <div class="reservation__highlight">
+                <i class="fas fa-users"></i>
+                <div>
+                  <strong>Group Bookings</strong>
+                  <span>Parties of 15+ contact us</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Side -->
+          <div class="reservation__form-wrap animate-on-scroll delay-2">
+            <form id="reservation-form" class="reservation-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="res-name">Full Name *</label>
+                  <input type="text" id="res-name" name="name" placeholder="Your full name" autocomplete="name" />
+                  <span class="form-error" id="res-name-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="res-email">Email Address *</label>
+                  <input type="email" id="res-email" name="email" placeholder="your@email.com" autocomplete="email" />
+                  <span class="form-error" id="res-email-error"></span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="res-phone">Phone Number *</label>
+                  <input type="tel" id="res-phone" name="phone" placeholder="10-digit number" autocomplete="tel" />
+                  <span class="form-error" id="res-phone-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="res-guests">Number of Guests *</label>
+                  <select id="res-guests" name="guests">
+                    <option value="">Select guests</option>
+                    <option value="1">1 person</option>
+                    <option value="2">2 people</option>
+                    <option value="3">3 people</option>
+                    <option value="4">4 people</option>
+                    <option value="5">5 people</option>
+                    <option value="6">6 people</option>
+                    <option value="7-10">7–10 people</option>
+                    <option value="11-14">11–14 people</option>
+                  </select>
+                  <span class="form-error" id="res-guests-error"></span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="res-date">Reservation Date *</label>
+                  <input type="date" id="res-date" name="date" />
+                  <span class="form-error" id="res-date-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="res-time">Reservation Time *</label>
+                  <select id="res-time" name="time">
+                    <option value="">Select time</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="13:00">1:00 PM</option>
+                    <option value="14:00">2:00 PM</option>
+                    <option value="15:00">3:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                    <option value="19:00">7:00 PM</option>
+                    <option value="20:00">8:00 PM</option>
+                    <option value="21:00">9:00 PM</option>
+                    <option value="22:00">10:00 PM</option>
+                  </select>
+                  <span class="form-error" id="res-time-error"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="res-requests">Special Requests</label>
+                <textarea id="res-requests" name="requests" placeholder="Allergies, dietary requirements, occasion details, seating preferences…" rows="4"></textarea>
+              </div>
+              <button type="submit" class="btn btn--primary btn--full btn--lg">
+                <i class="fas fa-calendar-check"></i> Confirm Reservation
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================
+         SECTION 10 – CONTACT
+    ============================ -->
+    <section id="contact" class="section contact">
+      <div class="container">
+        <div class="section-header animate-on-scroll">
+          <span class="section-eyebrow">Get in Touch</span>
+          <h2 class="section-title">Contact Us</h2>
+          <p class="section-sub">We'd love to hear from you.</p>
+        </div>
+
+        <div class="contact__inner">
+          <!-- Contact Info -->
+          <div class="contact__info animate-on-scroll">
+            <div class="contact__info-card">
+              <div class="contact__info-item">
+                <div class="contact__info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div>
+                  <strong>Address</strong>
+                  <p>42, Azure Boulevard, MG Road<br/>Bangalore, Karnataka – 560001</p>
+                </div>
+              </div>
+              <div class="contact__info-item">
+                <div class="contact__info-icon"><i class="fas fa-phone-alt"></i></div>
+                <div>
+                  <strong>Phone</strong>
+                  <p><a href="tel:+919876543210">+91 98765 43210</a></p>
+                  <p><a href="tel:+918023456789">+91 80 2345 6789</a></p>
+                </div>
+              </div>
+              <div class="contact__info-item">
+                <div class="contact__info-icon"><i class="fas fa-envelope"></i></div>
+                <div>
+                  <strong>Email</strong>
+                  <p><a href="mailto:hello@theazuretable.com">hello@theazuretable.com</a></p>
+                </div>
+              </div>
+              <div class="contact__info-item">
+                <div class="contact__info-icon"><i class="fas fa-clock"></i></div>
+                <div>
+                  <strong>Opening Hours</strong>
+                  <p>Monday – Friday: 11:00 AM – 11:00 PM</p>
+                  <p>Saturday – Sunday: 10:00 AM – 12:00 AM</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="contact__social">
+              <h4>Follow Us</h4>
+              <div class="social-links">
+                <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="contact__form-wrap animate-on-scroll delay-2">
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ct-name">Name *</label>
+                  <input type="text" id="ct-name" name="name" placeholder="Your name" autocomplete="name" />
+                  <span class="form-error" id="ct-name-error"></span>
+                </div>
+                <div class="form-group">
+                  <label for="ct-email">Email *</label>
+                  <input type="email" id="ct-email" name="email" placeholder="your@email.com" autocomplete="email" />
+                  <span class="form-error" id="ct-email-error"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="ct-subject">Subject *</label>
+                <input type="text" id="ct-subject" name="subject" placeholder="How can we help?" />
+                <span class="form-error" id="ct-subject-error"></span>
+              </div>
+              <div class="form-group">
+                <label for="ct-message">Message *</label>
+                <textarea id="ct-message" name="message" placeholder="Write your message here…" rows="5"></textarea>
+                <span class="form-error" id="ct-message-error"></span>
+              </div>
+              <button type="submit" class="btn btn--primary btn--full">
+                <i class="fas fa-paper-plane"></i> Send Message
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================
+       SECTION 11 – FOOTER
+  ============================ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__col footer__col--brand">
+        <div class="footer__logo">
+          <div class="navbar__logo-icon"><i class="fas fa-utensils"></i></div>
+          <span>THE AZURE TABLE</span>
+        </div>
+        <p class="footer__desc">
+          Fresh Flavours. Beautiful Moments.<br/>
+          Where every meal is a memorable experience.
+        </p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__col-title">Quick Links</h4>
+        <ul class="footer__links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#popular">Popular Dishes</a></li>
+          <li><a href="#menu">Our Menu</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#reservation">Reservations</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__col-title">Customer Support</h4>
+        <ul class="footer__links">
+          <li><a href="#contact">Contact Us</a></li>
+          <li><a href="#reservation">Book a Table</a></li>
+          <li><a href="#offers">Special Offers</a></li>
+          <li><a href="#menu">Menu &amp; Pricing</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h4 class="footer__col-title">Opening Hours</h4>
+        <ul class="footer__hours">
+          <li><span>Monday – Friday</span><span>11am – 11pm</span></li>
+          <li><span>Saturday</span><span>10am – 12am</span></li>
+          <li><span>Sunday</span><span>10am – 12am</span></li>
+        </ul>
+        <div class="footer__contact-info">
+          <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+          <p><i class="fas fa-envelope"></i> hello@theazuretable.com</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="container">
+        <p>&copy; 2026 The Azure Table. All rights reserved.</p>
+        <p>Crafted with <i class="fas fa-heart" style="color:#e74c3c;"></i> for food lovers.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS Files – Load in correct order -->
+  <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/reservation.js"></script>
+  <script src="js/contact.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

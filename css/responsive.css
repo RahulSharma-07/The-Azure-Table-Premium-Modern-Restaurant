@@ -1,0 +1,254 @@
+/* ============================================================
+   THE AZURE TABLE – RESPONSIVE STYLES
+   responsive.css
+   ============================================================ */
+
+/* ===== LAPTOP: 1280px ===== */
+@media (max-width: 1280px) {
+  :root { --container-max: 1100px; }
+
+  .hero__heading { font-size: clamp(2rem, 4.5vw, 3.2rem); }
+  .hero__main-img { height: 440px; }
+
+  .popular__grid { grid-template-columns: repeat(2, 1fr); }
+  .menu-grid { grid-template-columns: repeat(3, 1fr); }
+  .footer__inner { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 2rem; }
+}
+
+/* ===== TABLET: 1024px ===== */
+@media (max-width: 1024px) {
+  :root { --section-pad: 4rem; }
+
+  /* Navbar */
+  .navbar__nav { display: none; }
+  .navbar__reserve { display: none; }
+  .navbar__hamburger { display: flex; }
+  .mobile-nav { display: block; }
+
+  /* Hero */
+  .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    text-align: center;
+  }
+
+  .hero__content { order: 1; }
+  .hero__visual { order: 2; }
+
+  .hero__sub { max-width: 100%; }
+  .hero__btns { justify-content: center; }
+  .hero__stats { justify-content: center; }
+  .hero__stat { align-items: center; }
+
+  .hero__card--chef { left: 1rem; bottom: 1rem; }
+  .hero__card--fresh { right: 1rem; top: 1rem; }
+
+  /* About */
+  .about__inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .about__images { margin-bottom: 3rem; }
+  .about__img-secondary { right: 0; }
+  .about__years-badge { left: 0; }
+
+  /* Reservation */
+  .reservation__inner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  /* Contact */
+  .contact__inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* Footer */
+  .footer__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .footer__col--brand { grid-column: 1 / -1; }
+
+  /* Offers */
+  .offers__grid { grid-template-columns: 1fr 1fr; }
+
+  /* Gallery */
+  .gallery__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gallery__item:nth-child(1) { grid-column: span 2; grid-row: span 1; }
+  .gallery__item:nth-child(5) { grid-column: span 1; }
+
+  /* Testimonials */
+  .testimonial-card {
+    flex: 0 0 calc((100% - 1.5rem) / 2);
+    margin: 0;
+  }
+}
+
+/* ===== TABLET SMALL: 768px ===== */
+@media (max-width: 768px) {
+  :root {
+    --section-pad: 3rem;
+    --container-pad: 1.25rem;
+  }
+
+  /* Section */
+  .section-title { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+
+  /* Popular grid */
+  .popular__grid { grid-template-columns: 1fr 1fr; }
+
+  /* Menu grid */
+  .menu-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Offers */
+  .offers__grid { grid-template-columns: 1fr; }
+
+  /* Gallery */
+  .gallery__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 180px;
+  }
+
+  .gallery__item:nth-child(1) { grid-column: span 2; }
+  .gallery__item:nth-child(5) { grid-column: span 2; }
+
+  /* Testimonials */
+  .testimonial-card {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  /* Hero */
+  .hero { min-height: auto; padding-bottom: 3rem; }
+  .hero__main-img { height: 320px; }
+  .hero__card { font-size: 0.75rem; padding: 0.65rem 0.9rem; }
+  .hero__card-icon { width: 34px; height: 34px; font-size: 0.85rem; }
+  .hero__card--chef { left: 0; }
+  .hero__card--fresh { right: 0; }
+
+  /* Forms */
+  .form-row { grid-template-columns: 1fr; gap: 1rem; }
+
+  /* Food Modal */
+  .food-modal__content { grid-template-columns: 1fr; }
+  .food-modal__image-wrap img { min-height: 220px; height: 220px; }
+
+  /* Reservation form */
+  .reservation-form { padding: 1.75rem; }
+  .contact-form { padding: 1.75rem; }
+
+  /* About secondary image */
+  .about__img-secondary { width: 120px; height: 120px; }
+  .about__years-badge { top: 1rem; left: 0; }
+
+  /* Cart drawer */
+  .cart-drawer { width: 100vw; }
+
+  /* Footer */
+  .footer__inner { grid-template-columns: 1fr; gap: 2rem; }
+  .footer__col--brand { grid-column: auto; }
+
+  /* Navbar reserve hide */
+  .navbar__logo-tagline { display: none; }
+}
+
+/* ===== MOBILE: 480px ===== */
+@media (max-width: 480px) {
+  :root {
+    --container-pad: 1rem;
+    --navbar-height: 64px;
+  }
+
+  /* Popular / Menu */
+  .popular__grid { grid-template-columns: 1fr; }
+  .menu-grid { grid-template-columns: 1fr; }
+
+  /* Gallery */
+  .gallery__grid { grid-template-columns: 1fr; }
+  .gallery__item:nth-child(1),
+  .gallery__item:nth-child(5) {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+
+  /* Hero */
+  .hero__heading { font-size: 1.9rem; }
+  .hero__btns { flex-direction: column; gap: 0.75rem; }
+  .hero__btns .btn { width: 100%; justify-content: center; }
+  .hero__stats { gap: 1rem; }
+
+  /* Food cards */
+  .food-card__img-wrap img { height: 180px; }
+
+  /* Toast */
+  .toast-container { left: 1rem; right: 1rem; }
+  .toast { min-width: auto; width: 100%; }
+
+  /* Modal */
+  .modal__box { padding: 1.5rem; }
+
+  /* Checkout */
+  .food-modal__actions { flex-direction: column; align-items: stretch; }
+
+  /* Navbar */
+  .navbar__logo-name { font-size: 0.82rem; }
+
+  /* Back to top */
+  .back-to-top { bottom: 1.25rem; right: 1.25rem; width: 42px; height: 42px; }
+
+  /* Lightbox nav */
+  .lightbox__nav--prev { left: 0.5rem; }
+  .lightbox__nav--next { right: 0.5rem; }
+
+  /* About */
+  .about__img-main img { height: 280px; }
+}
+
+/* ===== TINY: 320px ===== */
+@media (max-width: 360px) {
+  .hero__heading { font-size: 1.65rem; }
+  .hero__card { display: none; }
+  .navbar__logo-name { font-size: 0.75rem; }
+  .section-title { font-size: 1.5rem; }
+}
+
+/* ===== FOCUS STYLES (Accessibility) ===== */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  .navbar,
+  .back-to-top,
+  .toast-container,
+  .cart-drawer,
+  .cart-overlay,
+  .modal {
+    display: none !important;
+  }
+
+  body { background: #fff; color: #000; }
+  .section { padding: 2rem 0; }
+}
+
+/* ===== REDUCED MOTION ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
